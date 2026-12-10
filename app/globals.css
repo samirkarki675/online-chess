@@ -26,3 +26,6 @@ input { width: 7ch; text-align: center; letter-spacing: .3em; font-size: 1.2rem;
 .pin { font-size: 2.4rem; font-weight: 600; letter-spacing: .25em; }
 .status { color: var(--muted); }
 a { color: inherit; }
+.promo { margin-top: 12px; }
+.moves { columns: 2; padding-left: 2.2em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.moves li { padding: 2px 0; }
