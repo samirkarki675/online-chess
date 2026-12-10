@@ -1,13 +1,24 @@
 import "./globals.css";
 import { Outfit } from "next/font/google";
+import Nav from "@/components/NavBar";
 
 const font = Outfit({ subsets: ["latin"] });
-export const metadata = { title: "Chess", description: "Play a friend or the computer" };
+export const metadata = {
+  title: "Chess",
+  description: "Play a friend or the computer",
+};
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body className={font.className}>{children}</body>
+      <body className={font.className}>
+        <Nav />
+        {children}
+      </body>
     </html>
   );
 }

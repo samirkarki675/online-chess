@@ -39,6 +39,12 @@ Deno.serve(async (req) => {
   const { action, pin, from, to, promotion } = await req.json();
 
   if (action === "create") {
+    // Free up keys from finished or abandoned rooms.
+    const hourAgo = new Date(Date.now() - 3600_000).toISOString();
+    const dayAgo = new Date(Date.now() - 86400_000).toISOString();
+    await admin.from("rooms").delete().eq("status", "finished").eq("recorded", true).lt("updated_at", hourAgo);
+    await admin.from("rooms").delete().lt("updated_at", dayAgo);
+
     for (let i = 0; i < 10; i++) {
       const code = String(Math.floor(1000 + Math.random() * 9000));
       const { error } = await admin.from("rooms").insert({
@@ -57,8 +63,10 @@ Deno.serve(async (req) => {
     // Optimistic lock: only write if nobody changed the game since we read it.
     const { data } = await admin.from("rooms")
       .update({ ...patch, updated_at: new Date().toISOString() })
-      .eq("pin", pin).eq("fen", room.fen).select().single();
-    return data ? json({ room: data }) : json({ error: "Game changed. Refresh." }, 409);
+      .eq("pin", pin).eq("fen", room.fen).eq("status", room.status).select().single();
+    if (!data) return json({ error: "Game changed. Refresh." }, 409);
+    if (data.status === "finished") await admin.rpc("record_game", { p_pin: pin });
+    return json({ room: data });
   };
 
   if (action === "join") {
