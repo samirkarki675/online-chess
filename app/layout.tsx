@@ -6,6 +6,9 @@ const font = Outfit({ subsets: ["latin"] });
 export const metadata = {
   title: "Chess",
   description: "Play a friend or the computer",
+  icons: {
+    icon: "/chess-logo.jpeg",
+  },
 };
 
 export default function RootLayout({
